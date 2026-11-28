@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Çok dilli aileler için ücretsiz dil fırsatları haritası. Test değildir; yanıtlarınız yalnızca bu cihazda işlenir.">
+<meta name="robots" content="index, follow">
+<title>Ailemin Dil Haritası</title>
+<style>
+  :root {
+    --bg: #FAF5EC;
+    --card: #FFFDF8;
+    --ink: #2B2420;
+    --muted: #6E625A;
+    --line: #E4D9C8;
+    --soft: #F2E8D9;
+    --accent: #B5532F;
+    --accent-dark: #8F3F22;
+    --accent-soft: #F6E3D9;
+    --grey-edge: #A89C91;
+    --radius: 14px;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.55;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 20px 16px 64px; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.2; margin: 0 0 .5em; }
+  h1 { font-size: clamp(30px, 7vw, 42px); letter-spacing: -.01em; }
+  h2 { font-size: clamp(22px, 5vw, 28px); }
+  h3 { font-size: 19px; }
+  p { margin: 0 0 1em; }
+  a { color: var(--accent-dark); }
+  .brand { font-family: var(--serif); font-size: 15px; color: var(--accent); letter-spacing: .04em; margin-bottom: 18px; }
+  .lead { font-size: 18px; color: var(--ink); }
+  .muted { color: var(--muted); }
+  .small { font-size: 14.5px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin: 0 0 16px; }
+  .note { background: var(--soft); border-radius: var(--radius); padding: 14px 16px; font-size: 15px; margin: 0 0 16px; }
+  .note strong { color: var(--accent-dark); }
+  ul.plain { margin: 0 0 1em; padding-left: 1.2em; }
+  ul.plain li { margin-bottom: .35em; }
+
+  .btn {
+    appearance: none; border: 0; border-radius: 999px; cursor: pointer;
+    font: inherit; font-weight: 600; font-size: 16px;
+    padding: 13px 22px; min-height: 48px;
+    background: var(--accent); color: #fff; text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn:hover { background: var(--accent-dark); }
+  .btn:focus-visible, .chip:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+    outline: 3px solid #E9A27F; outline-offset: 2px;
+  }
+  .btn.secondary { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+  .btn.secondary:hover { border-color: var(--accent); color: var(--accent-dark); }
+  .btn[aria-disabled="true"], .btn:disabled { opacity: .45; pointer-events: none; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+
+  .progress { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; font-size: 14px; color: var(--muted); }
+  .bar { flex: 1; height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; }
+  .bar span { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .25s; }
+
+  .hint { color: var(--muted); font-size: 15px; margin-top: -4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+  .chip {
+    appearance: none; font: inherit; font-size: 15.5px; cursor: pointer;
+    border: 1.5px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 999px; padding: 9px 15px; min-height: 44px; text-align: left; line-height: 1.3;
+  }
+  .chip:hover { border-color: var(--accent); }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chip.big { width: 100%; border-radius: 12px; padding: 14px 16px; font-size: 17px; }
+  .chips.stack { flex-direction: column; }
+  .group-label { font-size: 13.5px; font-weight: 600; color: var(--muted); margin: 14px 0 0; letter-spacing: .02em; }
+
+  .add-row { display: flex; gap: 8px; margin-top: 12px; }
+  .add-row input { flex: 1; min-width: 0; }
+  input[type="text"], select, textarea {
+    font: inherit; font-size: 16px; color: var(--ink);
+    background: #fff; border: 1.5px solid var(--line); border-radius: 12px; padding: 11px 13px; min-height: 48px;
+  }
+  select { width: 100%; }
+  textarea { width: 100%; min-height: 340px; line-height: 1.5; font-size: 15px; resize: vertical; }
+
+  .pcard { border-left: 4px solid var(--accent); }
+  .pcard-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .pcard-head h3 { margin: 0; }
+  .link-btn { appearance: none; background: none; border: 0; color: var(--muted); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 6px; }
+  .error { color: #9C2C14; font-weight: 600; font-size: 15px; min-height: 1.4em; margin: 10px 0 0; }
+  .inline-info { background: var(--accent-soft); border-radius: 10px; padding: 10px 12px; font-size: 14.5px; margin-top: 10px; }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; color: var(--accent-dark); font-weight: 600; font-size: 15px; padding: 6px 0; }
+  .nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; }
+  .nav .btn { flex: 1; max-width: 220px; }
+  .nav .btn.next { margin-left: auto; }
+
+  /* Sonuç */
+  .result-head { border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 18px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .tag { background: var(--soft); border-radius: 999px; padding: 4px 12px; font-size: 14px; }
+  #map { width: 100%; }
+  #map svg { display: block; width: 100%; height: auto; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; color: var(--muted); margin-top: 12px; }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .legend i { display: inline-block; width: 30px; height: 0; border-top: 3px solid var(--accent); }
+  .legend i.hears { border-top: 2px dashed var(--grey-edge); }
+  .legend i.place { border-top: 2px solid #C9B8A4; }
+  .legend i.place-hear { border-top: 1.5px dotted #B9AB9B; }
+  .lang-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 620px) { .lang-grid { grid-template-columns: 1fr 1fr; } }
+  .lang-card h3 { color: var(--accent-dark); margin-bottom: 8px; }
+  .lang-card dl { margin: 0; font-size: 15px; }
+  .lang-card dt { font-weight: 600; color: var(--muted); font-size: 13px; margin-top: 8px; }
+  .lang-card dd { margin: 2px 0 0; }
+  .tip { border-left: 4px solid var(--accent); }
+  .tip h3 { margin-bottom: 6px; }
+  .tip .why { font-size: 14px; color: var(--muted); margin: 8px 0 0; }
+  .tip p { margin-bottom: 0; }
+  .section-title { margin-top: 28px; }
+  .ai-box { border: 1.5px solid var(--accent); }
+  .consent { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; margin: 14px 0 6px; cursor: pointer; }
+  .consent input { width: 22px; height: 22px; margin-top: 2px; flex: none; accent-color: var(--accent); }
+  .status { font-size: 14.5px; color: var(--accent-dark); min-height: 1.4em; margin-top: 8px; font-weight: 600; }
+  footer.foot { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  .print-only { display: none; }
+  [hidden] { display: none !important; }
+
+  @media print {
+    @page { size: A4; margin: 14mm; }
+    body { background: #fff; font-size: 11.5pt; }
+    main { max-width: none; padding: 0; }
+    .noprint { display: none !important; }
+    .print-only { display: block; }
+    .card, .note { break-inside: avoid; box-shadow: none; }
+    .card { border-color: #ddd; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    h2.section-title { break-after: avoid; }
+    #map svg { max-height: 200mm; }
+  }
+</style>
+</head>
+<body>
+<main id="app">
+
+  <!-- Giriş -->
+  <section id="intro">
+    <div class="brand">AİLEMİN DİL HARİTASI</div>
+    <h1>Çocuğunuz hangi dilleri, kimlerden ve nerede duyuyor?</h1>
+    <p class="lead">Altı kısa soruyla ailenizin dil ortamını bir haritada görün. Yaklaşık 3–5 dakika sürer.</p>
+    <div class="note">
+      <strong>Bu bir dil gelişimi testi değildir.</strong> Puan, düzey veya değerlendirme üretmez. Yalnızca çocuğunuzun dillerle karşılaştığı fırsatların bir resmini çıkarır.
+    </div>
+    <div class="card">
+      <h3>Gizliliğiniz</h3>
+      <ul class="plain small">
+        <li>Çocuğunuzun adını, doğum tarihini veya sağlık bilgilerini sormuyoruz.</li>
+        <li>Yanıtlarınız yalnızca bu tarayıcıda işlenir. Hiçbir sunucuya gönderilmez, kaydedilmez.</li>
+        <li>Sayfayı kapattığınızda veya yenilediğinizde yanıtlar silinir.</li>
+      </ul>
+    </div>
+    <p class="muted small">0–6 yaş arası çocuğu çok dilli bir ortamda büyüyen aileler için hazırlandı.</p>
+    <button class="btn" id="startBtn" type="button">Başlayalım</button>
+  </section>
+
+  <!-- Sorular -->
+  <section id="steps" hidden>
+    <div class="progress" aria-live="polite"><span id="stepLabel">Adım 1 / 6</span><div class="bar"><span id="stepBar" style="width:16%"></span></div></div>
+    <div id="stepBody"></div>
+    <p class="error" id="stepError" role="alert"></p>
+    <div class="nav">
+      <button class="btn secondary" type="button" id="backBtn">Geri</button>
+      <button class="btn next" type="button" id="nextBtn">İleri</button>
+    </div>
+  </section>
+
+  <!-- Sonuç -->
+  <section id="result" hidden></section>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- Sabitler ----------
+  var PRESET_LANGS = ["Türkçe", "Almanca", "İngilizce", "Fransızca", "İspanyolca", "Arapça"];
+  var PRESET_PEOPLE = ["Anne", "Baba", "Büyükanne", "Büyükbaba", "Kardeş", "Kita / okul", "Bakıcı", "Diğer bakım veren"];
+  var MAX_PEOPLE = 8, MAX_LANGS = 8;
+  var AGES = [
+    { v: "0-12", t: "0–12 ay" },
+    { v: "1-3", t: "1–3 yaş" },
+    { v: "4-6", t: "4–6 yaş" }
+  ];
+  var FREQ = [
+    { v: "hergun", t: "Her gün" },
+    { v: "haftada", t: "Haftada birkaç kez" },
+    { v: "seyrek", t: "Daha seyrek" },
+    { v: "bilinmiyor", t: "Emin değilim" }
+  ];
+  // k: "inter" = çocukla karşılıklı iletişim fırsatı, "hear" = çocuğun yalnızca duyduğu durum
+  var SETTINGS = [
+    { v: "rutin", k: "inter", t: "Günlük rutinler (yemek, banyo, uyku)", s: "Günlük rutinler" },
+    { v: "oyun", k: "inter", t: "Birlikte oyun", s: "Birlikte oyun" },
+    { v: "kitap", k: "inter", t: "Birlikte kitap, hikâye, şarkı", s: "Kitap, hikâye, şarkı" },
+    { v: "kita", k: "inter", t: "Kita / kreş / okul", s: "Kita / okul" },
+    { v: "akran", k: "inter", t: "Diğer çocuklarla oyun", s: "Akranlarla oyun" },
+    { v: "ziyaret", k: "inter", t: "Akraba veya arkadaş ziyaretleri", s: "Ziyaretler" },
+    { v: "goruntulu", k: "inter", t: "Görüntülü görüşme", s: "Görüntülü görüşme" },
+    { v: "topluluk", k: "inter", t: "Topluluk etkinlikleri (kurs, dernek, ibadet yeri)", s: "Topluluk etkinlikleri" },
+    { v: "ekran", k: "hear", t: "Ekran (video, TV, uygulama)", s: "Ekran" },
+    { v: "yetiskin", k: "hear", t: "Yetişkinlerin kendi aralarındaki konuşmaları", s: "Yetişkin sohbetleri" },
+    { v: "kayit", k: "hear", t: "Kayıttan müzik, sesli kitap, radyo", s: "Kayıttan ses" },
+    { v: "cevre", k: "hear", t: "Çevrede duyulan konuşmalar (market, sokak)", s: "Çevredeki konuşmalar" }
+  ];
+  function kindOf(v) { for (var i = 0; i < SETTINGS.length; i++) if (SETTINGS[i].v === v) return SETTINGS[i].k; return null; }
+  var PRE = [
+    { v: "bakis", t: "Bakış, gülümseme veya beden hareketiyle karşılık veriyor", s: "bakış ve gülümseme" },
+    { v: "ses", t: "Ses ve hecelerle karşılık veriyor", s: "ses ve heceler" },
+    { v: "jest", t: "Jest kullanıyor (gösterme, el sallama, uzanma)", s: "jestler" },
+    { v: "sira", t: "Sıra alarak oynuyor (ce-e, şarkı, taklit)", s: "sıra alma" }
+  ];
+  var PRIORITIES = [
+    { v: "surdur", t: "Bir dilin ailede yaşamaya devam etmesi", need: "lang", q: "Hangi dil?" },
+    { v: "okul", t: "Çocuğun Kita / okul diline alışması", need: "lang", q: "Hangi dil?" },
+    { v: "kisi", t: "Çocuğun belirli biriyle daha kolay anlaşması", need: "person", q: "Kiminle?" },
+    { v: "hepsi", t: "Tüm dillerle bağının sürmesi", need: null },
+    { v: "yok", t: "Belirli bir önceliğim yok, sadece görmek istiyorum", need: null }
+  ];
+
+  // ---------- Durum (yalnızca bellekte) ----------
+  var state, step, nextId;
+  function resetState() {
+    state = { age: null, langs: [], people: [], settings: {}, child: {}, priority: { type: null, target: null } };
+    step = 1; nextId = 1;
+  }
+  resetState();
+
+  // ---------- Yardımcılar ----------
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function $(id) { return document.getElementById(id); }
+  function has(arr, v) { return arr && arr.indexOf(v) !== -1; }
+  function toggle(arr, v) { var i = arr.indexOf(v); if (i === -1) arr.push(v); else arr.splice(i, 1); }
+  function label(list, v) { for (var i = 0; i < list.length; i++) if (list[i].v === v) return list[i].t; return ""; }
+  function short(list, v) { for (var i = 0; i < list.length; i++) if (list[i].v === v) return list[i].s || list[i].t; return ""; }
+  function listJoin(a) {
+    if (a.length <= 1) return a.join("");
+    return a.slice(0, -1).join(", ") + " ve " + a[a.length - 1];
+  }
+  function cleanText(s) { return s.replace(/\s+/g, " ").trim().slice(0, 30); }
+  function isPreverbalAge() { return state.age === "0-12"; }
+  function personById(id) { for (var i = 0; i < state.people.length; i++) if (state.people[i].id === id) return state.people[i]; return null; }
+  function chip(act, attrs, text, pressed, extraClass) {
+    return '<button type="button" class="chip' + (extraClass ? " " + extraClass : "") + '" data-act="' + act + '"' + attrs +
+      ' aria-pressed="' + (pressed ? "true" : "false") + '">' + esc(text) + "</button>";
+  }
+  function dv(name, val) { return " data-" + name + '="' + esc(val) + '"'; }
+
+  // Silinen dil veya kişiye ait yanıtları temizle
+  function prune() {
+    state.people.forEach(function (p) {
+      p.langs = p.langs.filter(function (l) { return has(state.langs, l); });
+    });
+    Object.keys(state.settings).forEach(function (l) { if (!has(state.langs, l)) delete state.settings[l]; });
+    Object.keys(state.child).forEach(function (id) {
+      if (!personById(Number(id))) { delete state.child[id]; return; }
+      state.child[id] = state.child[id].filter(function (k) {
+        return k.indexOf("w:") !== 0 || has(state.langs, k.slice(2));
+      });
+    });
+    var pr = state.priority;
+    if (pr.target != null) {
+      if ((pr.type === "surdur" || pr.type === "okul") && !has(state.langs, pr.target)) pr.target = null;
+      if (pr.type === "kisi" && !personById(Number(pr.target))) pr.target = null;
+    }
+  }
+
+  // ---------- Adımlar ----------
+  function renderStep() {
+    prune();
+    $("stepLabel").textContent = "Adım " + step + " / 6";
+    $("stepBar").style.width = Math.round(step / 6 * 100) + "%";
+    $("stepError").textContent = "";
+    $("nextBtn").textContent = step === 6 ? "Haritamı göster" : "İleri";
+    var html = "";
+    if (step === 1) html = stepAge();
+    if (step === 2) html = stepLangs();
+    if (step === 3) html = stepPeople();
+    if (step === 4) html = stepSettings();
+    if (step === 5) html = stepChild();
+    if (step === 6) html = stepPriority();
+    $("stepBody").innerHTML = html;
+  }
+
+  function stepAge() {
+    var h = "<h2>Çocuğunuz hangi yaş aralığında?</h2>" +
+      '<p class="hint">Yalnızca soruları yaşa uygun göstermek için kullanılır. Hiçbir yanıt yaşa göre “beklenen” bir düzeyle karşılaştırılmaz.</p>' +
+      '<div class="chips stack">';
+    AGES.forEach(function (a) { h += chip("age", dv("v", a.v), a.t, state.age === a.v, "big"); });
+    return h + "</div>";
+  }
+
+  function stepLangs() {
+    var h = "<h2>Çocuğunuz evde veya ev dışında hangi dilleri duyuyor?</h2>" +
+      '<p class="hint">Birden fazla seçebilirsiniz.</p><div class="chips">';
+    PRESET_LANGS.forEach(function (l) { h += chip("lang", dv("v", l), l, has(state.langs, l)); });
+    state.langs.forEach(function (l) { if (!has(PRESET_LANGS, l)) h += chip("lang", dv("v", l), l, true); });
+    h += "</div>" +
+      '<div class="add-row"><input type="text" id="langInput" maxlength="30" placeholder="Başka bir dil (örn. Kürtçe, Rusça)" aria-label="Başka bir dil ekle" enterkeyhint="done">' +
+      '<button type="button" class="btn secondary" data-act="addLang">Ekle</button></div>';
+    return h;
+  }
+
+  function stepPeople() {
+    var h = "<h2>Çocuğunuzla düzenli olarak kimler iletişim kuruyor?</h2>" +
+      '<p class="hint">En sık görüştüğü en fazla ' + MAX_PEOPLE + ' kişiyi seçin. Her kişi için konuştuğu dilleri işaretleyin; birden fazla dil seçmek tamamen normaldir.</p><div class="chips">';
+    var roles = state.people.map(function (p) { return p.role; });
+    PRESET_PEOPLE.forEach(function (r) { h += chip("person", dv("v", r), r, has(roles, r)); });
+    h += "</div>" +
+      '<div class="add-row"><input type="text" id="personInput" maxlength="30" placeholder="Başka biri (örn. komşu, teyze)" aria-label="Başka bir kişi ekle" enterkeyhint="done">' +
+      '<button type="button" class="btn secondary" data-act="addPerson">Ekle</button></div>' +
+      '<p class="hint small" style="margin-top:6px">Lütfen isim yerine rol yazın.</p>';
+    state.people.forEach(function (p) {
+      h += '<div class="card pcard"><div class="pcard-head"><h3>' + esc(p.role) + "</h3>" +
+        '<button type="button" class="link-btn" data-act="rmperson"' + dv("p", p.id) + ">Kaldır</button></div>" +
+        '<p class="group-label">Çocukla hangi dil(ler)de konuşuyor?</p><div class="chips">';
+      state.langs.forEach(function (l) { h += chip("plang", dv("p", p.id) + dv("v", l), l, has(p.langs, l)); });
+      h += '</div><p class="group-label">Ne sıklıkla bir arada?</p><div class="chips">';
+      FREQ.forEach(function (f) { h += chip("pfreq", dv("p", p.id) + dv("v", f.v), f.t, p.freq === f.v); });
+      h += "</div></div>";
+    });
+    return h;
+  }
+
+  function stepSettings() {
+    var h = "<h2>Her dilde çocuğunuzun hangi fırsatları var?</h2>" +
+      '<p class="hint">Bir dili <strong>yalnızca duymak</strong> ile o dilde <strong>karşılıklı iletişim</strong> kurmak farklı fırsatlardır. Karşılıklı iletişimde biri çocukla bu dilde konuşur ve ona bakışla, sesle, jestle ya da sözcükle karşılık vermesi için zaman tanır. Uyan tüm durumları seçin.</p>';
+    state.langs.forEach(function (l) {
+      var sel = state.settings[l] || [];
+      h += '<div class="card"><h3>' + esc(l) + "</h3>" +
+        '<p class="group-label">Karşılıklı iletişim fırsatları</p><div class="chips">';
+      SETTINGS.forEach(function (s) { if (s.k === "inter") h += chip("set", dv("l", l) + dv("v", s.v), s.t, has(sel, s.v)); });
+      h += '</div><p class="group-label">Yalnızca duyduğu durumlar</p><div class="chips">';
+      SETTINGS.forEach(function (s) { if (s.k === "hear") h += chip("set", dv("l", l) + dv("v", s.v), s.t, has(sel, s.v)); });
+      h += '</div><div class="chips">' + chip("set", dv("l", l) + dv("v", "bilinmiyor"), "Emin değilim", has(sel, "bilinmiyor"));
+      h += "</div></div>";
+    });
+    return h;
+  }
+
+  function stepChild() {
+    var pre = isPreverbalAge();
+    var h = "<h2>Çocuğunuz bu kişilerle nasıl iletişim kuruyor?</h2>" +
+      '<p class="hint">Bu adım çocuğunuzun duyduğu dilleri değil, kendisinin nasıl karşılık verdiğini sorar. Bir değerlendirme değildir; seçenekler arasında “ileri” veya “geri” yoktur. İsterseniz boş bırakabilirsiniz.</p>';
+    state.people.forEach(function (p) {
+      var sel = state.child[p.id] || [];
+      var preHtml = '<p class="group-label">Kelime öncesi iletişim</p><div class="chips">';
+      PRE.forEach(function (o) { preHtml += chip("child", dv("p", p.id) + dv("v", o.v), o.t, has(sel, o.v)); });
+      preHtml += "</div>";
+      var wHtml = '<p class="group-label">Kelimelerle iletişim</p><div class="chips">';
+      state.langs.forEach(function (l) { wHtml += chip("child", dv("p", p.id) + dv("v", "w:" + l), l + " kelime veya cümle kullanıyor", has(sel, "w:" + l)); });
+      wHtml += chip("child", dv("p", p.id) + dv("v", "karisik"), "Farklı dillerden kelimeleri karıştırarak kullanıyor", has(sel, "karisik"));
+      wHtml += chip("child", dv("p", p.id) + dv("v", "yok"), "Henüz kelime kullanmıyor", has(sel, "yok"));
+      wHtml += "</div>";
+      if (has(sel, "karisik")) wHtml += '<div class="inline-info">Çok dilli çocukların dilleri karıştırması yaygın ve doğaldır.</div>';
+      var unsure = '<div class="chips">' + chip("child", dv("p", p.id) + dv("v", "bilinmiyor"), "Emin değilim", has(sel, "bilinmiyor")) + "</div>";
+
+      h += '<div class="card pcard"><h3>' + esc(p.role) + " ile</h3>";
+      if (pre) {
+        h += preHtml + wHtml;
+      } else if (state.age === "1-3") {
+        h += wHtml + preHtml;
+      } else {
+        var anyPre = PRE.some(function (o) { return has(sel, o.v); });
+        h += wHtml + "<details" + (anyPre ? " open" : "") + "><summary>Kelime öncesi iletişim seçenekleri</summary>" + preHtml + "</details>";
+      }
+      h += unsure + "</div>";
+    });
+    return h;
+  }
+
+  function stepPriority() {
+    var pr = state.priority;
+    var h = "<h2>Ailenizin şu anki hedefi hangisi?</h2>" +
+      '<p class="hint">Tek bir seçim yapın. Öneriler bu hedefe göre sıralanır.</p><div class="chips stack">';
+    PRIORITIES.forEach(function (p) { h += chip("prio", dv("v", p.v), p.t, pr.type === p.v, "big"); });
+    h += "</div>";
+    var cur = PRIORITIES.filter(function (p) { return p.v === pr.type; })[0];
+    if (cur && cur.need) {
+      h += '<div class="card" style="margin-top:12px"><label class="group-label" for="prioTarget" style="display:block;margin:0 0 8px">' + cur.q + "</label>" +
+        '<select id="prioTarget" data-act="prioTarget"><option value="">Seçin</option>';
+      if (cur.need === "lang") state.langs.forEach(function (l) {
+        h += '<option value="' + esc(l) + '"' + (pr.target === l ? " selected" : "") + ">" + esc(l) + "</option>";
+      });
+      else state.people.forEach(function (p) {
+        h += '<option value="' + p.id + '"' + (String(pr.target) === String(p.id) ? " selected" : "") + ">" + esc(p.role) + "</option>";
+      });
+      h += "</select></div>";
+    }
+    return h;
+  }
+
+  function validate() {
+    if (step === 1 && !state.age) return "Lütfen bir yaş aralığı seçin.";
+    if (step === 2 && !state.langs.length) return "Lütfen en az bir dil seçin.";
+    if (step === 3) {
+      if (!state.people.length) return "Lütfen en az bir kişi seçin.";
+      var miss = state.people.filter(function (p) { return !p.langs.length; });
+      if (miss.length) return "Lütfen her kişi için en az bir dil seçin: " + miss.map(function (p) { return p.role; }).join(", ");
+    }
+    if (step === 6) {
+      var pr = state.priority;
+      if (!pr.type) return "Lütfen bir seçenek işaretleyin.";
+      var cur = PRIORITIES.filter(function (p) { return p.v === pr.type; })[0];
+      if (cur.need && (pr.target == null || pr.target === "")) return "Lütfen “" + cur.q + "” sorusunu yanıtlayın.";
+    }
+    return "";
+  }
+
+  function addLang() {
+    var inp = $("langInput"); if (!inp) return;
+    var v = cleanText(inp.value);
+    if (!v) return;
+    var exists = state.langs.concat(PRESET_LANGS).filter(function (l) { return l.toLocaleLowerCase("tr") === v.toLocaleLowerCase("tr"); })[0];
+    if (exists) { if (!has(state.langs, exists)) state.langs.push(exists); }
+    else if (state.langs.length >= MAX_LANGS) { renderStep(); $("stepError").textContent = "En fazla " + MAX_LANGS + " dil ekleyebilirsiniz."; return; }
+    else state.langs.push(v);
+    renderStep();
+  }
+  function addPerson(role) {
+    if (state.people.length >= MAX_PEOPLE) { $("stepError").textContent = "En fazla " + MAX_PEOPLE + " kişi ekleyebilirsiniz. Lütfen en sık görüştüğü kişileri seçin."; return false; }
+    state.people.push({ id: nextId++, role: role, langs: state.langs.length === 1 ? [state.langs[0]] : [], freq: null });
+    return true;
+  }
+
+  $("stepBody").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-act]"); if (!b || b.tagName === "SELECT") return;
+    var act = b.getAttribute("data-act"), v = b.getAttribute("data-v"), pid = Number(b.getAttribute("data-p"));
+    var p = pid ? personById(pid) : null;
+    if (act === "age") state.age = v;
+    else if (act === "lang") toggle(state.langs, v);
+    else if (act === "addLang") return addLang();
+    else if (act === "person") {
+      var ex = state.people.filter(function (x) { return x.role === v; })[0];
+      if (ex) state.people.splice(state.people.indexOf(ex), 1);
+      else if (!addPerson(v)) return;
+    } else if (act === "addPerson") {
+      var inp = $("personInput"), r = inp ? cleanText(inp.value) : "";
+      if (!r) return;
+      if (!addPerson(r)) return;
+    } else if (act === "rmperson") { state.people.splice(state.people.indexOf(p), 1); }
+    else if (act === "plang" && p) toggle(p.langs, v);
+    else if (act === "pfreq" && p) p.freq = p.freq === v ? null : v;
+    else if (act === "set") {
+      var l = b.getAttribute("data-l"), s = state.settings[l] || (state.settings[l] = []);
+      if (v === "bilinmiyor") state.settings[l] = has(s, v) ? [] : ["bilinmiyor"];
+      else { toggle(s, v); var i = s.indexOf("bilinmiyor"); if (i !== -1) s.splice(i, 1); }
+    } else if (act === "child" && p) {
+      var c = state.child[pid] || (state.child[pid] = []);
+      if (v === "bilinmiyor") state.child[pid] = has(c, v) ? [] : ["bilinmiyor"];
+      else {
+        toggle(c, v);
+        var rm = function (k) { var j = c.indexOf(k); if (j !== -1) c.splice(j, 1); };
+        rm("bilinmiyor");
+        if (v === "yok" && has(c, "yok")) { for (var k = c.length - 1; k >= 0; k--) if (c[k].indexOf("w:") === 0 || c[k] === "karisik") c.splice(k, 1); }
+        if ((v.indexOf("w:") === 0 || v === "karisik") && has(c, v)) rm("yok");
+      }
+    } else if (act === "prio") { if (state.priority.type !== v) state.priority = { type: v, target: null }; }
+    var y = window.scrollY;
+    renderStep();
+    window.scrollTo(0, y);
+  });
+  $("stepBody").addEventListener("change", function (e) {
+    if (e.target.id === "prioTarget") state.priority.target = e.target.value || null;
+  });
+  $("stepBody").addEventListener("keydown", function (e) {
+    if (e.key !== "Enter") return;
+    if (e.target.id === "langInput") { e.preventDefault(); addLang(); }
+    if (e.target.id === "personInput") { e.preventDefault(); var b = document.querySelector('[data-act="addPerson"]'); if (b) b.click(); }
+  });
+
+  function show(id) {
+    ["intro", "steps", "result"].forEach(function (s) { $(s).hidden = s !== id; });
+    window.scrollTo(0, 0);
+  }
+  $("startBtn").addEventListener("click", function () { step = 1; show("steps"); renderStep(); });
+  $("backBtn").addEventListener("click", function () {
+    if (step === 1) { show("intro"); return; }
+    step--; renderStep(); window.scrollTo(0, 0);
+  });
+  $("nextBtn").addEventListener("click", function () {
+    var err = validate();
+    if (err) { $("stepError").textContent = err; return; }
+    if (step < 6) { step++; renderStep(); window.scrollTo(0, 0); }
+    else { prune(); renderResult(); show("result"); drawMap(); }
+  });
+
+  // ---------- Türetilmiş bilgiler ----------
+  function langInfo(l) {
+    var speakers = state.people.filter(function (p) { return has(p.langs, l); });
+    var users = state.people.filter(function (p) { return has(state.child[p.id] || [], "w:" + l); });
+    var set = state.settings[l] || [];
+    var known = set.filter(function (s) { return s !== "bilinmiyor"; });
+    return {
+      speakers: speakers, users: users,
+      settings: known,
+      inter: known.filter(function (s) { return kindOf(s) === "inter"; }),
+      hear: known.filter(function (s) { return kindOf(s) === "hear"; }),
+      settingsUnknown: has(set, "bilinmiyor") || !set.length
+    };
+  }
+  function childWordLangs(p) {
+    return (state.child[p.id] || []).filter(function (k) { return k.indexOf("w:") === 0; }).map(function (k) { return k.slice(2); });
+  }
+  function childPre(p) {
+    return (state.child[p.id] || []).filter(function (k) { return PRE.some(function (o) { return o.v === k; }); });
+  }
+  function freqText(p) { return p.freq ? label(FREQ, p.freq) : "sıklık belirtilmedi"; }
+  function priorityText() {
+    var pr = state.priority, base = label(PRIORITIES, pr.type);
+    if (pr.type === "surdur" || pr.type === "okul") return base + " (" + pr.target + ")";
+    if (pr.type === "kisi") { var p = personById(Number(pr.target)); return base + " (" + (p ? p.role : "") + ")"; }
+    return base;
+  }
+
+  // ---------- Öneri kuralları ----------
+  // Her kural yalnızca açıkça seçilmiş yanıtlarla tetiklenir. "Emin değilim" ve boş yanıtlar hiçbir kuralı tetiklemez.
+  function buildTips() {
+    var pr = state.priority, cands = [];
+    var focusLangs = (pr.type === "surdur" || pr.type === "okul") ? [pr.target] : (pr.type === "hepsi" ? state.langs.slice() : []);
+
+    // K9 Öncelikli kişi
+    if (pr.type === "kisi") {
+      var pp = personById(Number(pr.target));
+      if (pp) cands.push({ rule: "K9", lang: null, prio: true,
+        title: "Bu kişiyle her hafta tekrar eden ortak bir an oluşturun",
+        how: "Aynı şarkı, aynı oyun veya aynı resimli kitap gibi kısa ve tekrar eden bir etkinlik seçin. Tanıdık bir etkinlikte sözcükler daha kolay tahmin edilir ve iletişim kurmak ikiniz için de rahatlar.",
+        why: "Önceliğiniz çocuğunuzun belirli bir kişiyle (" + pp.role + ") daha kolay anlaşması." });
+    }
+
+    // K1 Kelime öncesi karşılıklılık
+    if (state.age === "0-12" || state.age === "1-3") {
+      var preP = state.people.filter(function (p) { return childPre(p).length; });
+      if (preP.length) {
+        var ex = preP[0];
+        cands.push({ rule: "K1", lang: null, prio: false,
+          title: "Sesine, jestine ve bakışına karşılık verin",
+          how: "Çocuğunuz ses çıkardığında, bir şeyi gösterdiğinde ya da size baktığında kısa bir an bekleyin ve kendi rahat ettiğiniz dilde yanıt verin. Yaptığı şeyi sözcüklerle anlatın: “Topu mu gösteriyorsun? Kırmızı top!” Bu karşılıklı sıra alma, konuşmadan önceki iletişimin bir parçasıdır.",
+          why: "Çocuğunuzun " + listJoin(preP.map(function (p) { return p.role; })) + " ile " + childPre(ex).map(function (k) { return short(PRE, k); }).join(", ") + " yoluyla iletişim kurduğunu belirttiniz." });
+      }
+    }
+
+    state.langs.forEach(function (l) {
+      var info = langInfo(l), isFocus = has(focusLangs, l);
+      var live = info.inter;
+
+      // K2 Yalnızca duyma: kimse çocukla bu dilde konuşmuyor, karşılıklı fırsat işaretlenmedi
+      if (!info.speakers.length && !info.inter.length && info.hear.length && !has(state.settings[l] || [], "bilinmiyor")) {
+        var hearT = listJoin(info.hear.map(function (s) { return short(SETTINGS, s).toLocaleLowerCase("tr"); }));
+        cands.push({ rule: "K2", lang: l, prio: isFocus,
+          title: l + " için karşılıklı bir iletişim fırsatı ekleyin",
+          how: (has(info.hear, "ekran") ? "Bu dilde video izlerken yanında olun ve gördüklerinizi birlikte konuşun. " : "") +
+            (has(info.hear, "yetiskin") ? "Yetişkinler bu dilde konuşurken çocuğu da sohbete katın; ona dönüp kısa bir soru sormak yeterlidir. " : "") +
+            "Mümkünse bu dili konuşan biriyle kısa bir şarkı, oyun veya kitap zamanı ekleyin.",
+          why: l + " dilini " + hearT + " yoluyla duyduğunu, ancak bu dilde karşılıklı iletişim durumu işaretlemediğinizi belirttiniz." });
+      }
+      // K3 Tek canlı kaynak görüntülü görüşme
+      if (live.length === 1 && live[0] === "goruntulu") {
+        cands.push({ rule: "K3", lang: l, prio: isFocus,
+          title: "Görüntülü görüşmeleri karşılıklı hale getirin",
+          how: "Kısa ve düzenli görüşmeler planlayın. Ekranın iki ucunda aynı şarkıyı söylemek, aynı kitabı açmak veya bir oyuncak hakkında konuşmak görüşmeyi çocuk için daha etkileşimli kılar.",
+          why: l + " dilini canlı olarak yalnızca görüntülü görüşmelerde duyduğunu belirttiniz." });
+      }
+      // K4 Öncelikli dilde tek konuşucu
+      if (isFocus && info.speakers.length === 1 && pr.type !== "okul") {
+        cands.push({ rule: "K4", lang: l, prio: true,
+          title: l + " için ikinci bir kişi veya ortam ekleyin",
+          how: "Bu dili konuşan bir akraba veya arkadaşla düzenli buluşmalar, oyun grubu ya da kütüphanede hikâye saati gibi fırsatlar dili farklı kişilerden ve durumlarda duymasını sağlar.",
+          why: "Öncelik verdiğiniz " + l + " dilini çocukla konuşan tek kişi olarak " + info.speakers[0].role + " seçildi." });
+      }
+      // K5 Öncelikli dilde oyun ve kitap/şarkı yok
+      if (isFocus && info.inter.length && !has(info.inter, "oyun") && !has(info.inter, "kitap")) {
+        cands.push({ rule: "K5", lang: l, prio: true,
+          title: l + " dilinde kitap, şarkı veya oyun zamanı ekleyin",
+          how: "Haftada birkaç kez, kısa da olsa, bu dilde resimli kitaba bakmak, şarkı söylemek veya oyun oynamak dili günlük rutinler dışındaki sözcüklerle de duymasını sağlar.",
+          why: l + " dilinde birlikte oyun veya kitap, hikâye, şarkı fırsatı işaretlemediniz." });
+      }
+      // K7 Okul dili, evde rutinlerde yok
+      if (pr.type === "okul" && pr.target === l && info.settings.length && !has(info.settings, "rutin")) {
+        cands.push({ rule: "K7", lang: l, prio: true,
+          title: "Ev dilinizi bırakmadan okul diline fırsat ekleyin",
+          how: "Evde rahat ettiğiniz dilde zengin sohbetler sürdürebilirsiniz. Okul dili için bu dilde oyun buluşması, kütüphane etkinliği veya bu dilde resimli kitaplar gibi ek fırsatlar oluşturabilirsiniz.",
+          why: "Önceliğiniz " + l + " diline alışması ve bu dili evde günlük rutinlerde duyduğunu işaretlemediniz." });
+      }
+    });
+
+    // K6 Her gün duyuyor, o kişiyle başka dilde kelime kullanıyor
+    if (state.age && state.age !== "0-12") {
+      state.people.forEach(function (p) {
+        var sel = state.child[p.id] || [];
+        if (p.freq !== "hergun" || has(sel, "karisik") || has(sel, "bilinmiyor")) return;
+        var used = childWordLangs(p);
+        if (!used.length) return;
+        if (used.some(function (l) { return has(p.langs, l); })) return;
+        var x = p.langs[0];
+        cands.push({ rule: "K6", lang: x, prio: has(focusLangs, x),
+          title: listJoin(p.langs) + " sohbeti zorlamadan sürdürün",
+          how: "Çocuk başka bir dilde yanıt verse de " + p.role + " konuşmayı kesmeden " + listJoin(p.langs) + " devam edebilir. Çocuğun söylediğini bu dilde genişleterek tekrar etmek ve ilgisini çeken konularda sorular sormak sohbeti canlı tutar. Bu dilin doğal olarak gerektiği anlar da (örneğin bu dili konuşan biriyle buluşma) yardımcı olur. Çocuğu bu dilde yanıt vermeye zorlamak gerekmez.",
+          why: p.role + " çocukla her gün " + listJoin(p.langs) + " konuşuyor; çocuğunuzun bu kişiyle " + listJoin(used) + " kullandığını belirttiniz." });
+      });
+    }
+
+    var order = ["K9", "K1", "K2", "K6", "K4", "K3", "K5", "K7"];
+    cands.sort(function (a, b) {
+      if (a.prio !== b.prio) return a.prio ? -1 : 1;
+      return order.indexOf(a.rule) - order.indexOf(b.rule);
+    });
+    var out = [], usedRules = {}, perLang = {};
+    cands.forEach(function (c) {
+      if (out.length >= 3 || usedRules[c.rule]) return;
+      if (c.lang && (perLang[c.lang] || 0) >= 2) return;
+      usedRules[c.rule] = true;
+      if (c.lang) perLang[c.lang] = (perLang[c.lang] || 0) + 1;
+      out.push(c);
+    });
+    if (!out.length) out.push({ rule: "K8",
+      title: "Çocuğunuzun ilgisini izleyin",
+      how: "O an neyle ilgileniyorsa onun hakkında kısa sohbetler kurun. Hangi dilde olursa olsun, çocuğun ilgisine eşlik eden konuşmalar iletişim için iyi bir fırsattır.",
+      why: "Yanıtlarınızda özel bir öneri gerektiren bir durum işaretlenmedi." });
+    return out;
+  }
+
+  // ---------- Sonuç ekranı ----------
+  function renderResult() {
+    var ageT = label(AGES, state.age);
+    var h = '<div class="result-head"><div class="brand">AİLEMİN DİL HARİTASI</div>' +
+      "<h1>Ailenizin dil haritası</h1>" +
+      '<p class="muted" style="margin:0">Bu bir test değil, yanıtlarınızın bir resmi.</p>' +
+      '<div class="meta"><span class="tag">Yaş aralığı: ' + esc(ageT) + '</span><span class="tag">' + state.langs.length + " dil</span>" +
+      '<span class="tag">' + state.people.length + " kişi</span></div></div>";
+
+    h += '<h2 class="section-title">Kişi – dil – ortam haritası</h2>' +
+      '<div class="card"><div id="map" role="img" aria-label="Kişiler, diller ve ortamlar arasındaki bağlantıları gösteren harita"></div>' +
+      '<div class="legend"><span><i></i>Çocuk bu kişiyle bu dilde kelime kullanıyor</span>' +
+      '<span><i class="hears"></i>Bu kişi çocukla bu dilde konuşuyor</span>' +
+      '<span><i class="place"></i>Karşılıklı iletişim fırsatı</span><span><i class="place-hear"></i>Yalnızca duyma</span></div></div>' +
+      '<div class="note">Harita üç farklı şeyi ayrı gösterir: çocuğunuzun bir dili <strong>duyması</strong> (maruziyet), o dilde <strong>karşılıklı iletişim fırsatları</strong> ve sizin gözlediğiniz <strong>kullanım</strong>. Dil yeterliliğini ölçmez. Çizgi türleri iyi veya kötü anlamı taşımaz; dillerin eşit miktarda kullanılması da gerekmez.</div>';
+
+    h += '<h2 class="section-title">Diller</h2><div class="lang-grid">';
+    state.langs.forEach(function (l) {
+      var info = langInfo(l);
+      h += '<div class="card lang-card"><h3>' + esc(l) + "</h3><dl>" +
+        "<dt>Çocukla bu dilde konuşanlar</dt><dd>" + (info.speakers.length ? esc(info.speakers.map(function (p) { return p.role + " (" + freqText(p).toLocaleLowerCase("tr") + ")"; }).join(", ")) : '<span class="muted">Düzenli iletişim kuran kişilerden biri belirtilmedi</span>') + "</dd>" +
+        "<dt>Karşılıklı iletişim fırsatları</dt><dd>" + (info.inter.length ? esc(info.inter.map(function (s) { return short(SETTINGS, s); }).join(", ")) : '<span class="muted">' + (info.settingsUnknown ? "bilinmiyor" : "işaretlenmedi") + "</span>") + "</dd>" +
+        "<dt>Yalnızca duyduğu durumlar</dt><dd>" + (info.hear.length ? esc(info.hear.map(function (s) { return short(SETTINGS, s); }).join(", ")) : '<span class="muted">' + (info.settingsUnknown ? "bilinmiyor" : "işaretlenmedi") + "</span>") + "</dd>" +
+        "<dt>Çocuğun bu dilde gözlenen kullanımı</dt><dd>" + (info.users.length ? esc(info.users.map(function (p) { return p.role; }).join(", ")) + " ile kelime veya cümle kullanıyor" : '<span class="muted">Bu dilde kelime kullanımı işaretlenmedi</span>') + "</dd>" +
+        "</dl></div>";
+    });
+    h += "</div>";
+
+    var mix = state.people.filter(function (p) { return has(state.child[p.id] || [], "karisik"); });
+    if (mix.length) h += '<div class="note">Çocuğunuzun ' + esc(listJoin(mix.map(function (p) { return p.role; }))) + " ile dilleri karıştırarak konuştuğunu belirttiniz. Bu, çok dilli çocuklarda yaygın ve doğal bir iletişim biçimidir.</div>";
+
+    var preP = state.people.filter(function (p) { return childPre(p).length; });
+    if (preP.length) {
+      h += '<h2 class="section-title">Kelime öncesi iletişim</h2><div class="card"><p class="small muted">Bu iletişim biçimleri belirli bir dile bağlı değildir; karşılıklı iletişimin bir parçasıdır.</p><ul class="plain">';
+      preP.forEach(function (p) { h += "<li><strong>" + esc(p.role) + " ile:</strong> " + esc(childPre(p).map(function (k) { return short(PRE, k); }).join(", ")) + "</li>"; });
+      h += "</ul></div>";
+    }
+
+    var unknown = [];
+    state.people.forEach(function (p) { if (!p.freq || p.freq === "bilinmiyor") unknown.push(p.role + " ile ne sıklıkla bir arada olduğu"); });
+    state.langs.forEach(function (l) { if (langInfo(l).settingsUnknown) unknown.push(l + " dilindeki fırsatlar"); });
+    state.people.forEach(function (p) { var c = state.child[p.id] || []; if (!c.length || has(c, "bilinmiyor")) unknown.push(p.role + " ile nasıl iletişim kurduğu"); });
+    if (unknown.length) h += '<details class="noprint"><summary>Belirtilmeyen noktalar (' + unknown.length + ")</summary><ul class=\"plain small muted\">" +
+      unknown.map(function (u) { return "<li>" + esc(u) + "</li>"; }).join("") + "</ul></details>";
+
+    h += '<h2 class="section-title">Hedefiniz</h2><p>' + esc(priorityText()) + "</p>";
+
+    h += '<h2 class="section-title">Yanıtlarınıza göre öneriler</h2>';
+    buildTips().forEach(function (t) {
+      h += '<div class="card tip"><h3>' + esc(t.title) + "</h3><p>" + esc(t.how) + '</p><p class="why"><strong>Neden bu öneri?</strong> ' + esc(t.why) + "</p></div>";
+    });
+    h += '<p class="small muted">Öneriler, yalnızca yanıtlarınızda açıkça seçtiğiniz bilgilere dayanan sabit kurallarla bu cihazda üretilir.</p>';
+
+    // AI istemi
+    h += '<div class="noprint"><h2 class="section-title">AI ile kişiselleştirilmiş öneri al</h2>' +
+      '<div class="card ai-box"><p>Yanıtlarınızdan, bilimsel sınırları içeren Türkçe bir istem (prompt) hazırlarız. Metni inceleyip kendi ChatGPT veya Claude hesabınıza yapıştırabilirsiniz. Bu araç hiçbir AI hizmetine bağlanmaz ve hiçbir şeyi otomatik göndermez.</p>' +
+      '<button type="button" class="btn" id="aiOpen">AI ile öneri al: istemi göster</button>' +
+      '<div id="aiPanel" hidden><div class="note" style="margin-top:16px"><strong>Kopyalamadan önce okuyun.</strong> Aşağıdaki metnin tamamı budur; yalnızca siz kopyalayıp bir AI hizmetine yapıştırırsanız paylaşılır. ChatGPT, Claude veya başka bir hizmeti kullanmak, o hizmetin kendi veri işleme ve gizlilik koşullarına tabidir. Paylaşmak istemediğiniz her bilgiyi metinden silebilirsiniz. AI yanıtları bir uzman değerlendirmesinin yerini tutmaz.</div>' +
+      '<label for="aiText" class="group-label" style="display:block;margin:0 0 6px">Paylaşılacak metin (düzenleyebilirsiniz)</label>' +
+      '<textarea id="aiText" spellcheck="false"></textarea>' +
+      '<label class="consent"><input type="checkbox" id="aiConsent"> <span>Metni okudum. Kopyalayıp seçtiğim AI hizmetine kendim yapıştırmayı kabul ediyorum.</span></label>' +
+      '<div class="btn-row"><button type="button" class="btn" id="aiCopy" disabled>Metni kopyala</button>' +
+      '<a class="btn secondary ai-go" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" aria-disabled="true" tabindex="-1">ChatGPT’yi aç</a>' +
+      '<a class="btn secondary ai-go" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer" aria-disabled="true" tabindex="-1">Claude’u aç</a>' +
+      '<button type="button" class="link-btn" id="aiReset">Metni ilk haline getir</button></div>' +
+      '<p class="status" id="aiStatus" aria-live="polite"></p>' +
+      '<p class="small muted">Bu bağlantılar yalnızca yeni bir sekme açar, hiçbir veri göndermez; metni oraya siz yapıştırırsınız.</p></div></div></div>';
+
+    h += '<div class="btn-row noprint" style="margin-top:24px">' +
+      '<button type="button" class="btn" id="printBtn">Yazdır / PDF olarak kaydet</button>' +
+      '<button type="button" class="btn secondary" id="editBtn">Yanıtları düzenle</button>' +
+      '<button type="button" class="btn secondary" id="restartBtn">Baştan başla</button></div>' +
+      '<p class="small muted noprint" style="margin-top:8px">PDF için yazdırma penceresinde hedef olarak “PDF olarak kaydet” seçin.</p>';
+
+    h += '<footer class="foot">Bu harita bir değerlendirme veya tanı aracı değildir. Çocuğunuzun gelişimiyle ilgili bir sorunuz varsa çocuk doktorunuz veya bir dil ve konuşma terapistiyle görüşebilirsiniz.' +
+      '<span class="print-only">Ailemin Dil Haritası ile oluşturuldu. Yanıtlar yalnızca bu cihazda işlendi.</span></footer>';
+
+    $("result").innerHTML = h;
+    bindResult();
+  }
+
+  function buildPrompt() {
+    var L = [];
+    L.push("Sen çok dilli ailelere destek veren, sıcak ve dikkatli bir aile iletişimi danışmanı gibi yanıt ver.");
+    L.push("");
+    L.push("Aşağıda bir ebeveynin “Ailemin Dil Haritası” aracında verdiği yanıtlar var. Çocuğun adı ve kişisel bilgileri bilinçli olarak paylaşılmadı; lütfen bunları sorma.");
+    L.push("");
+    L.push("AİLENİN YANITLARI");
+    L.push("- Çocuğun yaş aralığı: " + label(AGES, state.age));
+    L.push("- Çocuğun duyduğu diller: " + state.langs.join(", "));
+    L.push("- Çocukla düzenli iletişim kuran kişiler:");
+    state.people.forEach(function (p) {
+      var c = state.child[p.id] || [], parts = [];
+      childWordLangs(p).forEach(function (l) { parts.push(l + " kelime veya cümle kullanıyor"); });
+      if (has(c, "karisik")) parts.push("dilleri karıştırarak kullanıyor");
+      if (has(c, "yok")) parts.push("henüz kelime kullanmıyor");
+      var pre = childPre(p).map(function (k) { return short(PRE, k); });
+      if (pre.length) parts.push("kelime öncesi iletişim: " + pre.join(", "));
+      L.push("  • " + p.role + ": çocukla " + p.langs.join(", ") + " konuşuyor; sıklık: " + freqText(p).toLocaleLowerCase("tr") +
+        ". Çocuğun bu kişiyle iletişimi: " + (parts.length ? parts.join("; ") : "bilinmiyor") + ".");
+    });
+    L.push("- Her dildeki fırsatlar (ebeveynin bildirdiği):");
+    state.langs.forEach(function (l) {
+      var info = langInfo(l), u = info.settingsUnknown ? "bilinmiyor" : "işaretlenmedi";
+      var names = function (a) { return a.length ? a.map(function (s) { return short(SETTINGS, s); }).join(", ") : u; };
+      L.push("  • " + l + ": karşılıklı iletişim fırsatları: " + names(info.inter) + "; yalnızca duyduğu durumlar: " + names(info.hear) + ".");
+    });
+    L.push("- Ailenin hedefi: " + priorityText());
+    L.push("");
+    L.push("UYMAN GEREKEN KURALLAR");
+    L.push("1. Bu bir dil gelişimi testi değildir. Çocuğun dil becerisini puanlama, düzey belirleme veya yaşıtlarıyla karşılaştırma.");
+    L.push("2. Gelişimsel gecikme, risk veya tanı tahmini yapma. Ebeveyn gelişimle ilgili bir endişe dile getirirse çocuk doktoru veya dil ve konuşma terapistiyle görüşmesini nazikçe öner.");
+    L.push("3. OPOL (bir ebeveyn, bir dil) zorunlu bir yöntem değildir. Yalnızca olası seçeneklerden biri olarak anılabilir.");
+    L.push("4. Dilleri karıştırmayı (code-switching) zararlı, kafa karıştırıcı veya düzeltilmesi gereken bir şey olarak sunma.");
+    L.push("5. Dil maruziyeti (çocuğun bir dili duyması), o dili aktif kullanma fırsatı (çocukla karşılıklı iletişim kurulan durumlar) ve dil yeterliliği farklı kavramlardır. Bu yanıtlardan çocuğun dil yeterliliği hakkında sonuç çıkarma.");
+    L.push("6. Her dilin eşit miktarda kullanılmasını şart koşma.");
+    L.push("7. Henüz konuşmayan çocuklarda bakış, ses, jest ve karşılıklı sıra almayı değerli iletişim biçimleri olarak ele al ve önerileri yaşa uygun yap.");
+    L.push("8. Bilimsel kaynak, yazar adı, çalışma, yüzde veya istatistik uydurma. Kaynak göstermen gerekmiyor; emin olmadığın bir bilgiyi kesin bilgi gibi sunma.");
+    L.push("9. Yanıtlarda olmayan bilgiyi varsayma. “Bilinmiyor” olan noktaları bilinmiyor kabul et; gerekirse en fazla iki kısa soru sor.");
+    L.push("10. Ebeveyni suçlayan veya kaygı yaratan bir dil kullanma.");
+    L.push("");
+    L.push("İSTEK");
+    L.push("Bu yanıtlara dayanarak ailenin hedefine uygun, günlük hayatta uygulanabilir 3 iletişim önerisi yaz. Her öneri için:");
+    L.push("- tek cümlelik öneri,");
+    L.push("- kimle, hangi dilde ve hangi ortamda uygulanacağını gösteren kısa somut bir örnek,");
+    L.push("- önerinin yukarıdaki yanıtlardan hangisine dayandığı.");
+    L.push("Sade ve sıcak bir Türkçe kullan. Toplam yanıt 300 kelimeyi geçmesin.");
+    return L.join("\n");
+  }
+
+  function bindResult() {
+    var restartArmed = false;
+    $("printBtn").addEventListener("click", function () { window.print(); });
+    $("editBtn").addEventListener("click", function () { step = 1; show("steps"); renderStep(); });
+    $("restartBtn").addEventListener("click", function () {
+      if (!restartArmed) { restartArmed = true; this.textContent = "Tüm yanıtlar silinecek. Onaylamak için tekrar dokunun"; return; }
+      resetState(); $("result").innerHTML = ""; show("intro");
+    });
+    var txt = $("aiText"), consent = $("aiConsent"), copy = $("aiCopy"), status = $("aiStatus");
+    var gos = Array.prototype.slice.call(document.querySelectorAll(".ai-go"));
+    function setConsent(on) {
+      copy.disabled = !on;
+      gos.forEach(function (go) {
+        go.setAttribute("aria-disabled", on ? "false" : "true");
+        go.tabIndex = on ? 0 : -1;
+      });
+    }
+    $("aiOpen").addEventListener("click", function () {
+      $("aiPanel").hidden = false; this.hidden = true;
+      txt.value = buildPrompt(); txt.focus();
+    });
+    $("aiReset").addEventListener("click", function () { txt.value = buildPrompt(); status.textContent = "Metin ilk haline getirildi."; });
+    consent.addEventListener("change", function () { setConsent(consent.checked); });
+    txt.addEventListener("input", function () { status.textContent = ""; });
+    gos.forEach(function (go) { go.addEventListener("click", function (e) { if (!consent.checked) e.preventDefault(); }); });
+    copy.addEventListener("click", function () {
+      if (!consent.checked) return;
+      var val = txt.value;
+      function fallback() {
+        txt.focus(); txt.select();
+        var ok = false; try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+        status.textContent = ok ? "Kopyalandı. Şimdi ChatGPT veya Claude’a yapıştırabilirsiniz." : "Kopyalanamadı. Metni seçip elle kopyalayın.";
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(val).then(function () { status.textContent = "Kopyalandı. Şimdi ChatGPT veya Claude’a yapıştırabilirsiniz."; }, fallback);
+      } else fallback();
+    });
+  }
+
+  // ---------- Harita (SVG) ----------
+  function wrap(text, maxChars) {
+    var words = text.split(" "), lines = [], cur = "";
+    words.forEach(function (w) {
+      while (w.length > maxChars) { if (cur) { lines.push(cur); cur = ""; } lines.push(w.slice(0, maxChars - 1) + "-"); w = w.slice(maxChars - 1); }
+      if (!cur) cur = w; else if ((cur + " " + w).length <= maxChars) cur += " " + w; else { lines.push(cur); cur = w; }
+    });
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  function drawMap(forceW) {
+    var box = $("map"); if (!box || $("result").hidden) return;
+    var W = forceW || Math.max(280, Math.round(box.clientWidth || 600));
+    var narrow = W < 460;
+    var fs = narrow ? 11.5 : 13.5, lh = fs * 1.25, gap = narrow ? 20 : 46;
+    var colW = (W - 2 * gap) / 3, maxChars = Math.max(6, Math.floor((colW - 14) / (fs * 0.56)));
+    var NS = "http://www.w3.org/2000/svg";
+
+    var usedSettings = SETTINGS.filter(function (s) { return state.langs.some(function (l) { return has(langInfo(l).settings, s.v); }); });
+    var cols = [
+      state.people.map(function (p) { return { key: "p" + p.id, lines: wrap(p.role, maxChars), sub: p.freq && p.freq !== "bilinmiyor" ? label(FREQ, p.freq) : null, kind: "person" }; }),
+      state.langs.map(function (l) { return { key: "l" + l, lines: wrap(l, maxChars), kind: "lang" }; }),
+      usedSettings.map(function (s) { return { key: "s" + s.v, lines: wrap(s.s, maxChars), sub: s.k === "hear" ? "yalnızca duyma" : null, kind: s.k === "hear" ? "sethear" : "set" }; })
+    ];
+    if (!cols[2].length) cols[2].push({ key: "none", lines: wrap("Ortam belirtilmedi", maxChars), kind: "none" });
+    var vgap = narrow ? 10 : 14, top = 30;
+    cols.forEach(function (c) { c.forEach(function (n) { n.h = n.lines.length * lh + (n.sub ? fs * 1.1 : 0) + 14; }); c.total = c.reduce(function (a, n) { return a + n.h; }, 0) + vgap * (c.length - 1); });
+    var H = Math.max.apply(null, cols.map(function (c) { return c.total; })) + top + 8;
+    var pos = {};
+    cols.forEach(function (c, ci) {
+      var y = top + (H - top - 8 - c.total) / 2, x = ci * (colW + gap);
+      c.forEach(function (n) { n.x = x; n.y = y; pos[n.key] = n; y += n.h + vgap; });
+    });
+
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("font-family", "system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif");
+    function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; }
+
+    ["Kişiler", "Diller", "Ortamlar"].forEach(function (t, i) {
+      var tx = el("text", { x: i * (colW + gap) + colW / 2, y: 14, "text-anchor": "middle", "font-size": fs - 1, fill: "#6E625A", "font-weight": "600", "letter-spacing": ".04em" });
+      tx.textContent = t;
+    });
+
+    var edges = el("g", { fill: "none" });
+    function curve(a, b, attrs) {
+      var x1 = a.x + colW, y1 = a.y + a.h / 2, x2 = b.x, y2 = b.y + b.h / 2, mx = (x1 + x2) / 2;
+      attrs.d = "M" + x1 + "," + y1 + " C" + mx + "," + y1 + " " + mx + "," + y2 + " " + x2 + "," + y2;
+      el("path", attrs, edges);
+    }
+    state.langs.forEach(function (l) {
+      var info = langInfo(l);
+      info.inter.forEach(function (s) { curve(pos["l" + l], pos["s" + s], { stroke: "#C9B8A4", "stroke-width": 2 }); });
+      info.hear.forEach(function (s) { curve(pos["l" + l], pos["s" + s], { stroke: "#B9AB9B", "stroke-width": 1.5, "stroke-dasharray": "1.5 3", "stroke-linecap": "round" }); });
+    });
+    state.people.forEach(function (p) {
+      var uses = childWordLangs(p);
+      p.langs.forEach(function (l) {
+        if (has(uses, l)) curve(pos["p" + p.id], pos["l" + l], { stroke: "#B5532F", "stroke-width": 3 });
+        else curve(pos["p" + p.id], pos["l" + l], { stroke: "#A89C91", "stroke-width": 2, "stroke-dasharray": "5 4" });
+      });
+    });
+
+    cols.forEach(function (c) {
+      c.forEach(function (n) {
+        var fill = n.kind === "lang" ? "#F6E3D9" : n.kind === "person" || n.kind === "sethear" ? "#FFFFFF" : "#F2E8D9";
+        var stroke = n.kind === "lang" ? "#B5532F" : n.kind === "sethear" ? "#C9B8A4" : "#E4D9C8";
+        el("rect", { x: n.x, y: n.y, width: colW, height: n.h, rx: 10, fill: fill, stroke: stroke, "stroke-width": n.kind === "lang" ? 1.5 : 1, "stroke-dasharray": n.kind === "none" || n.kind === "sethear" ? "4 3" : "" });
+        var cx = n.x + colW / 2, y0 = n.y + 7 + fs;
+        n.lines.forEach(function (ln, i) {
+          var t = el("text", { x: cx, y: y0 + i * lh, "text-anchor": "middle", "font-size": fs, fill: n.kind === "lang" ? "#8F3F22" : n.kind === "none" ? "#6E625A" : "#2B2420", "font-weight": n.kind === "lang" ? "700" : "500" });
+          t.textContent = ln;
+        });
+        if (n.sub) {
+          var st = el("text", { x: cx, y: y0 + n.lines.length * lh - 1, "text-anchor": "middle", "font-size": fs - 2, fill: "#6E625A" });
+          st.textContent = n.sub;
+        }
+      });
+    });
+
+    box.innerHTML = "";
+    box.appendChild(svg);
+  }
+
+  var rt;
+  window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { drawMap(); }, 150); });
+  // Yazdırırken haritayı A4 genişliğine göre yeniden çiz
+  window.addEventListener("beforeprint", function () { drawMap(680); });
+  window.addEventListener("afterprint", function () { drawMap(); });
+  if (window.matchMedia) {
+    var mq = window.matchMedia("print");
+    var onPrint = function (e) { if (e.matches) drawMap(680); };
+    if (mq.addEventListener) mq.addEventListener("change", onPrint); else if (mq.addListener) mq.addListener(onPrint);
+  }
+})();
+</script>
+</body>
+</html>
